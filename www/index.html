@@ -261,7 +261,7 @@
 <body>
   <main class="device" aria-label="海蓝航务短信会话">
     <div class="desktop-status" aria-hidden="true">
-      <span>11:12</span>
+      <span id="deviceTime">--:--</span>
       <div class="status-icons">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0M9 15a4 4 0 0 1 6 0M12 19h.01"/><path d="M3 3l18 18"/></svg>
         <svg width="34" height="17" viewBox="0 0 34 17" fill="currentColor"><rect x="1" y="10" width="4" height="6" rx="1"/><rect x="8" y="7" width="4" height="9" rx="1"/><rect x="15" y="4" width="4" height="12" rx="1"/><rect x="22" y="1" width="4" height="15" rx="1"/><text x="28" y="8" font-size="6" font-family="Arial">5G</text></svg>
@@ -283,7 +283,7 @@
     <section class="messages" aria-label="短信内容">
       <div class="date-row">
         <span class="sim-date">1</span>
-        <span>今天 14:26</span>
+        <span id="messageTime">今天 --:--</span>
       </div>
       <article class="message-bubble">
         【海蓝航务】气象预警：风息岛外海锚地今晚将出现强对流天气，请所有船只务必于今天傍晚前转移至避风港，提前做好避风准备。
@@ -305,5 +305,35 @@
     <div class="gesture-preview" aria-hidden="true"><span></span></div>
   </main>
 
+  <script>
+    // 读取手机当前系统本地时间；无需联网，也不保存安装时间。
+    (function () {
+      const messageTime = document.getElementById('messageTime');
+      const desktopTime = document.getElementById('deviceTime');
+
+      function getDeviceClock() {
+        const now = new Date();
+        const parts = new Intl.DateTimeFormat(undefined, {
+          hour: '2-digit',
+          minute: '2-digit'
+        }).formatToParts(now);
+        const hour = parts.find(part => part.type === 'hour')?.value ?? String(now.getHours()).padStart(2, '0');
+        const minute = parts.find(part => part.type === 'minute')?.value ?? String(now.getMinutes()).padStart(2, '0');
+        return `${hour}:${minute}`;
+      }
+
+      function updateDeviceClock() {
+        const time = getDeviceClock();
+        if (messageTime) messageTime.textContent = `今天 ${time}`;
+        if (desktopTime) desktopTime.textContent = time;
+      }
+
+      updateDeviceClock();
+      window.setInterval(updateDeviceClock, 1000);
+      document.addEventListener('visibilitychange', updateDeviceClock);
+      window.addEventListener('pageshow', updateDeviceClock);
+      window.addEventListener('focus', updateDeviceClock);
+    })();
+  </script>
 </body>
 </html>
