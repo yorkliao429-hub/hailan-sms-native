@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f7f7">
+  <meta name="description" content="海蓝航务短信通知界面">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="海蓝航务">
+  <title>海蓝航务</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --screen-bg: #f8f8f8;
+      --bubble-bg: #f0f0f0;
+      --text: #171717;
+      --muted: #737373;
+      --line: #c9c9c9;
+      --blue: #3989d8;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body {
+      overflow: hidden;
+      background: #eef0f2;
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .device {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 520px;
+      max-width: 430px;
+      padding-top: env(safe-area-inset-top, 0px);
+      margin: 0 auto;
+      overflow: hidden;
+      background: var(--screen-bg);
+      isolation: isolate;
+    }
+
+    /* 桌面端仅用于预览的状态栏；手机上使用系统原生状态栏 */
+    .desktop-status {
+      display: none;
+      flex: 0 0 42px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 25px;
+      color: #111;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -.3px;
+    }
+    .status-icons { display: flex; align-items: center; gap: 5px; }
+    .status-icons svg { display: block; }
+    .battery {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 29px;
+      height: 16px;
+      border: 1.8px solid #111;
+      border-radius: 4px;
+      font-size: 10px;
+      line-height: 1;
+      font-weight: 700;
+      margin-left: 1px;
+    }
+    .battery::after {
+      content: "";
+      position: absolute;
+      right: -4px;
+      top: 4px;
+      width: 2px;
+      height: 6px;
+      border-radius: 0 2px 2px 0;
+      background: #111;
+    }
+
+    .topbar {
+      position: relative;
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) 52px;
+      align-items: center;
+      flex: 0 0 68px;
+      min-height: 68px;
+      padding: 0 15px;
+    }
+    .topbar-icon {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      width: 42px;
+      height: 44px;
+      color: #101010;
+    }
+    .topbar-icon.right { justify-content: flex-end; }
+    .conversation-title {
+      overflow: hidden;
+      color: #222;
+      font-size: clamp(21px, 5.5vw, 24px);
+      font-weight: 550;
+      text-align: center;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      letter-spacing: .3px;
+    }
+
+    .messages {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      padding: 14px clamp(22px, 8.3vw, 36px) 18px;
+    }
+    .messages::-webkit-scrollbar { display: none; }
+    .date-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 13px;
+      color: #6f6f6f;
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.3;
+    }
+    .sim-date {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 12px;
+      height: 15px;
+      border-radius: 3px;
+      background: #dedede;
+      color: #303030;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .message-bubble {
+      width: fit-content;
+      max-width: 88%;
+      padding: 13px 17px 14px;
+      border-radius: 16px;
+      background: var(--bubble-bg);
+      color: #171717;
+      font-size: clamp(18px, 4.65vw, 20px);
+      font-weight: 400;
+      line-height: 1.58;
+      letter-spacing: .05px;
+      overflow-wrap: anywhere;
+      word-break: normal;
+    }
+
+    .composer {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) 42px;
+      align-items: center;
+      gap: 10px;
+      flex: 0 0 auto;
+      padding: 12px 13px calc(12px + env(safe-area-inset-bottom, 0px));
+      background: var(--screen-bg);
+    }
+    .round-control {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      flex: 0 0 42px;
+    }
+    .add-control { background: #a1a1a1; color: white; }
+    .voice-control { background: #ededed; color: #222; }
+    .input-shell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-width: 0;
+      height: 53px;
+      padding: 0 17px 0 19px;
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: #929292;
+      font-size: 18px;
+      font-weight: 400;
+    }
+    .sim-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 13px;
+      height: 17px;
+      border-radius: 3px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .gesture-preview {
+      display: none;
+      flex: 0 0 18px;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 3px;
+    }
+    .gesture-preview span {
+      display: block;
+      width: 108px;
+      height: 4px;
+      border-radius: 99px;
+      background: #5a5a5a;
+    }
+
+    @media (min-width: 600px) {
+      body { display: grid; place-items: center; padding: 22px; }
+      .device {
+        width: min(430px, calc(100vw - 44px));
+        height: min(920px, calc(100dvh - 44px));
+        min-height: 560px;
+        border-radius: 30px;
+        box-shadow: 0 18px 60px rgba(24, 34, 44, .18);
+      }
+      .desktop-status { display: flex; }
+      .gesture-preview { display: flex; }
+      .topbar { flex-basis: 72px; min-height: 72px; }
+      .messages { padding-top: 17px; }
+      .composer { padding-bottom: 12px; }
+    }
+
+    @media (max-width: 359px) {
+      .topbar { grid-template-columns: 44px minmax(0, 1fr) 44px; padding-inline: 11px; }
+      .messages { padding-inline: 20px; }
+      .message-bubble { max-width: 92%; font-size: 17px; padding-inline: 14px; }
+      .composer { grid-template-columns: 38px minmax(0, 1fr) 38px; gap: 8px; padding-inline: 10px; }
+      .round-control { width: 38px; height: 38px; flex-basis: 38px; }
+      .input-shell { height: 49px; padding-inline: 15px; }
+    }
+
+    @media (max-height: 620px) and (max-width: 599px) {
+      .device { min-height: 0; }
+      .topbar { flex-basis: 56px; min-height: 56px; }
+      .messages { padding-top: 8px; }
+      .composer { padding-top: 7px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="device" aria-label="海蓝航务短信会话">
+    <div class="desktop-status" aria-hidden="true">
+      <span>11:12</span>
+      <div class="status-icons">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0M9 15a4 4 0 0 1 6 0M12 19h.01"/><path d="M3 3l18 18"/></svg>
+        <svg width="34" height="17" viewBox="0 0 34 17" fill="currentColor"><rect x="1" y="10" width="4" height="6" rx="1"/><rect x="8" y="7" width="4" height="9" rx="1"/><rect x="15" y="4" width="4" height="12" rx="1"/><rect x="22" y="1" width="4" height="15" rx="1"/><text x="28" y="8" font-size="6" font-family="Arial">5G</text></svg>
+        <svg width="25" height="17" viewBox="0 0 25 17" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 6Q12.5-3 24 6M5 10Q12.5 3 20 10M9 13Q12.5 10 16 13"/><circle cx="12.5" cy="15" r="1" fill="currentColor" stroke="none"/></svg>
+        <span class="battery">82</span>
+      </div>
+    </div>
+
+    <header class="topbar">
+      <div class="topbar-icon" aria-hidden="true">
+        <svg width="29" height="29" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M25 14H4M4 14l11-11M4 14l11 11"/></svg>
+      </div>
+      <div class="conversation-title">海蓝航务</div>
+      <div class="topbar-icon right" aria-hidden="true">
+        <svg width="24" height="30" viewBox="0 0 24 30" fill="currentColor"><circle cx="12" cy="5" r="2.3"/><circle cx="12" cy="15" r="2.3"/><circle cx="12" cy="25" r="2.3"/></svg>
+      </div>
+    </header>
+
+    <section class="messages" aria-label="短信内容">
+      <div class="date-row">
+        <span class="sim-date">1</span>
+        <span>今天 14:26</span>
+      </div>
+      <article class="message-bubble">
+        【海蓝航务】气象预警：风息岛外海锚地今晚将出现强对流天气，请所有船只务必于今天傍晚前转移至避风港，提前做好避风准备。
+      </article>
+    </section>
+
+    <div class="composer" aria-label="短信输入栏示意">
+      <div class="round-control add-control" aria-hidden="true">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>
+      </div>
+      <div class="input-shell" aria-hidden="true">
+        <span>短信</span>
+        <span class="sim-badge">1</span>
+      </div>
+      <div class="round-control voice-control" aria-hidden="true">
+        <svg width="27" height="27" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M4 10v8M10 5v18M16 9v10M22 7v14"/></svg>
+      </div>
+    </div>
+    <div class="gesture-preview" aria-hidden="true"><span></span></div>
+  </main>
+
+</body>
+</html>

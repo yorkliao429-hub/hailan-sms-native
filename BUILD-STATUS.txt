@@ -1,0 +1,8 @@
+此工程现已附带 GitHub Actions 云端 Android APK 构建工作流：
+.github/workflows/build-android.yml
+
+将完整工程上传到 GitHub 的 main 分支后会自动构建；也可在仓库 Actions 页面手动运行。
+成功后从运行记录的 Artifacts 下载 hailan-sms-android-debug-apk，解压得到 app-debug.apk。
+
+本地制作环境仍未安装 Android SDK / Xcode，因此这里没有直接生成 APK 或 IPA。
+工作流生成的是适合内部测试和拍摄的 Android Debug APK。iOS 仍需 Mac / Xcode 和 Apple 签名。
